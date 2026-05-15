@@ -1,0 +1,1450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MindXI — Mental Health Research Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0d0f;
+    --bg2: #111417;
+    --bg3: #181c20;
+    --bg4: #1f2428;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #e8eaec;
+    --muted: #6b7580;
+    --muted2: #8e9aa6;
+    --accent: #4ade9e;
+    --accent2: #3bc48a;
+    --accent-dim: rgba(74,222,158,0.08);
+    --accent-glow: rgba(74,222,158,0.15);
+    --warn: #f5a623;
+    --warn-dim: rgba(245,166,35,0.08);
+    --info: #60a5fa;
+    --info-dim: rgba(96,165,250,0.08);
+    --danger: #f87171;
+    --danger-dim: rgba(248,113,113,0.08);
+    --purple: #a78bfa;
+    --purple-dim: rgba(167,139,250,0.08);
+    --coral: #fb923c;
+    --coral-dim: rgba(251,146,60,0.08);
+    --serif: 'DM Serif Display', serif;
+    --sans: 'Instrument Sans', sans-serif;
+    --mono: 'DM Mono', monospace;
+    --r: 10px;
+    --r2: 16px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 14px; scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── Layout ── */
+  .shell { display: flex; min-height: 100vh; }
+
+  /* ── Sidebar ── */
+  .sidebar {
+    width: 220px;
+    flex-shrink: 0;
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    z-index: 100;
+  }
+  .logo {
+    padding: 24px 20px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .logo-mark {
+    font-family: var(--serif);
+    font-size: 22px;
+    color: var(--accent);
+    letter-spacing: -0.5px;
+    display: flex;
+    align-items: baseline;
+    gap: 2px;
+  }
+  .logo-mark span { color: var(--muted2); font-size: 13px; font-family: var(--sans); font-weight: 400; }
+  .logo-sub { font-size: 10px; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; margin-top: 3px; }
+
+  nav { padding: 12px 10px; flex: 1; overflow-y: auto; }
+  .nav-section { margin-bottom: 20px; }
+  .nav-label { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); padding: 0 10px 6px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 9px;
+    padding: 8px 10px;
+    border-radius: var(--r);
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--muted2);
+    transition: all .15s;
+    border: 1px solid transparent;
+    margin-bottom: 1px;
+    user-select: none;
+  }
+  .nav-item:hover { background: var(--bg3); color: var(--text); }
+  .nav-item.active { background: var(--accent-dim); color: var(--accent); border-color: rgba(74,222,158,0.2); }
+  .nav-icon { width: 16px; text-align: center; font-size: 14px; }
+  .nav-badge {
+    margin-left: auto; font-size: 10px; font-weight: 600;
+    background: var(--danger-dim); color: var(--danger);
+    padding: 1px 7px; border-radius: 10px;
+    border: 1px solid rgba(248,113,113,0.2);
+  }
+
+  .sidebar-footer {
+    padding: 12px 16px;
+    border-top: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent) 0%, #3b82f6 100%);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 600; color: #000; flex-shrink: 0;
+  }
+  .avatar-info { flex: 1; overflow: hidden; }
+  .avatar-name { font-size: 12px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .avatar-role { font-size: 10px; color: var(--muted); }
+
+  /* ── Main ── */
+  .main { margin-left: 220px; flex: 1; min-height: 100vh; display: flex; flex-direction: column; }
+  .topbar {
+    padding: 16px 32px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 16px;
+    background: var(--bg);
+    position: sticky; top: 0; z-index: 50;
+  }
+  .topbar-title { font-family: var(--serif); font-size: 20px; color: var(--text); flex: 1; }
+  .topbar-sub { font-size: 12px; color: var(--muted); margin-top: 1px; }
+  .topbar-actions { display: flex; gap: 8px; align-items: center; }
+
+  .btn {
+    padding: 7px 14px; border-radius: var(--r); font-family: var(--sans);
+    font-size: 12px; font-weight: 500; cursor: pointer; border: 1px solid;
+    transition: all .15s; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-ghost { background: transparent; border-color: var(--border2); color: var(--muted2); }
+  .btn-ghost:hover { background: var(--bg3); color: var(--text); }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #000; font-weight: 600; }
+  .btn-primary:hover { background: var(--accent2); }
+  .btn-sm { padding: 5px 10px; font-size: 11px; }
+
+  .content { padding: 28px 32px; flex: 1; }
+
+  /* ── Panels ── */
+  .panel { display: none; animation: fadeIn .2s ease; }
+  .panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  /* ── Stats row ── */
+  .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
+  .stat-card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--r2); padding: 18px 20px;
+    position: relative; overflow: hidden;
+  }
+  .stat-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  }
+  .stat-card.green::before { background: var(--accent); }
+  .stat-card.blue::before  { background: var(--info); }
+  .stat-card.warn::before  { background: var(--warn); }
+  .stat-card.red::before   { background: var(--danger); }
+  .stat-label { font-size: 11px; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; margin-bottom: 8px; }
+  .stat-value { font-family: var(--serif); font-size: 32px; color: var(--text); line-height: 1; }
+  .stat-delta { font-size: 11px; margin-top: 6px; }
+  .delta-up { color: var(--accent); }
+  .delta-dn { color: var(--danger); }
+
+  /* ── Section header ── */
+  .sec-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .sec-title { font-size: 13px; font-weight: 600; color: var(--text); }
+  .sec-link { font-size: 11px; color: var(--accent); cursor: pointer; }
+
+  /* ── Table ── */
+  .tbl-wrap { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r2); overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; }
+  thead th { padding: 10px 16px; font-size: 11px; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; text-align: left; border-bottom: 1px solid var(--border); background: var(--bg3); }
+  tbody tr { border-bottom: 1px solid var(--border); transition: background .1s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--bg3); }
+  td { padding: 11px 16px; font-size: 12px; color: var(--muted2); }
+  td.primary { color: var(--text); font-weight: 500; }
+  .tag {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 20px;
+    border: 1px solid;
+  }
+  .tag.green  { background: var(--accent-dim);  color: var(--accent);  border-color: rgba(74,222,158,0.25); }
+  .tag.blue   { background: var(--info-dim);    color: var(--info);    border-color: rgba(96,165,250,0.25); }
+  .tag.warn   { background: var(--warn-dim);    color: var(--warn);    border-color: rgba(245,166,35,0.25); }
+  .tag.red    { background: var(--danger-dim);  color: var(--danger);  border-color: rgba(248,113,113,0.25); }
+  .tag.purple { background: var(--purple-dim);  color: var(--purple);  border-color: rgba(167,139,250,0.25); }
+  .tag.coral  { background: var(--coral-dim);   color: var(--coral);   border-color: rgba(251,146,60,0.25); }
+  .tag.gray   { background: var(--bg4);         color: var(--muted2);  border-color: var(--border2); }
+
+  /* ── 2-col grid ── */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 20px; }
+  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+
+  /* ── Card ── */
+  .card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--r2); padding: 20px;
+  }
+  .card-title { font-size: 13px; font-weight: 600; margin-bottom: 14px; color: var(--text); }
+
+  /* ── PHQ-9 Form ── */
+  .phq-q {
+    padding: 14px 0; border-bottom: 1px solid var(--border);
+  }
+  .phq-q:last-child { border-bottom: none; }
+  .phq-text { font-size: 12px; color: var(--text); margin-bottom: 10px; line-height: 1.5; }
+  .phq-opts { display: flex; gap: 6px; flex-wrap: wrap; }
+  .phq-opt {
+    flex: 1; min-width: 70px; padding: 7px 6px; border-radius: var(--r);
+    border: 1px solid var(--border2); text-align: center;
+    font-size: 10px; color: var(--muted2); cursor: pointer;
+    transition: all .15s; line-height: 1.3;
+    background: var(--bg3);
+  }
+  .phq-opt:hover { border-color: var(--accent); color: var(--accent); }
+  .phq-opt.selected { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+  .phq-val { font-size: 14px; font-weight: 600; display: block; }
+
+  /* ── Score bar ── */
+  .score-bar-wrap { margin-top: 14px; }
+  .score-bar { height: 6px; background: var(--bg4); border-radius: 3px; overflow: hidden; position: relative; }
+  .score-fill { height: 100%; border-radius: 3px; transition: width .4s ease; }
+  .score-labels { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); margin-top: 4px; }
+
+  /* ── Sparkline ── */
+  .spark { display: flex; align-items: flex-end; gap: 3px; height: 36px; }
+  .spark-bar { flex: 1; border-radius: 2px 2px 0 0; background: var(--accent); opacity: 0.5; transition: opacity .15s; }
+  .spark-bar:hover { opacity: 1; }
+
+  /* ── Architecture ── */
+  .arch-layers { display: flex; flex-direction: column; gap: 10px; }
+  .arch-layer {
+    border: 1px solid var(--border); border-radius: var(--r2); overflow: hidden;
+  }
+  .arch-layer-head {
+    background: var(--bg3); padding: 9px 16px;
+    display: flex; align-items: center; gap: 8px;
+    font-size: 10px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted);
+    border-bottom: 1px solid var(--border);
+  }
+  .arch-dot { width: 6px; height: 6px; border-radius: 50%; }
+  .arch-chips { display: flex; flex-wrap: wrap; gap: 7px; padding: 12px 16px; }
+  .arch-chip {
+    font-size: 11px; padding: 5px 12px; border-radius: 20px;
+    border: 1px solid; cursor: default; transition: all .15s;
+    font-family: var(--mono);
+  }
+  .arch-chip:hover { transform: translateY(-1px); }
+  .ac-green  { background: var(--accent-dim);  color: var(--accent);  border-color: rgba(74,222,158,0.3); }
+  .ac-blue   { background: var(--info-dim);    color: var(--info);    border-color: rgba(96,165,250,0.3); }
+  .ac-warn   { background: var(--warn-dim);    color: var(--warn);    border-color: rgba(245,166,35,0.3); }
+  .ac-red    { background: var(--danger-dim);  color: var(--danger);  border-color: rgba(248,113,113,0.3); }
+  .ac-purple { background: var(--purple-dim);  color: var(--purple);  border-color: rgba(167,139,250,0.3); }
+  .ac-gray   { background: var(--bg3);         color: var(--muted2);  border-color: var(--border2); }
+  .arch-arrow { text-align: center; color: var(--muted); font-size: 13px; padding: 2px 0; }
+
+  /* ── DB Schema ── */
+  .schema-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .schema-table { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r2); overflow: hidden; }
+  .schema-head {
+    padding: 10px 14px; font-size: 11px; font-weight: 600;
+    display: flex; align-items: center; gap: 7px; border-bottom: 1px solid var(--border);
+  }
+  .schema-icon { font-size: 13px; }
+  .schema-field {
+    padding: 6px 14px; font-size: 11px; color: var(--muted2);
+    border-bottom: 1px solid var(--border); font-family: var(--mono);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .schema-field:last-child { border-bottom: none; }
+  .f-pk  { font-size: 9px; font-weight: 700; background: var(--warn-dim);   color: var(--warn);   padding: 1px 5px; border-radius: 3px; }
+  .f-fk  { font-size: 9px; font-weight: 700; background: var(--info-dim);   color: var(--info);   padding: 1px 5px; border-radius: 3px; }
+  .f-idx { font-size: 9px; font-weight: 700; background: var(--accent-dim); color: var(--accent); padding: 1px 5px; border-radius: 3px; }
+
+  /* ── API Routes ── */
+  .api-group { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r2); overflow: hidden; margin-bottom: 10px; }
+  .api-group-head {
+    padding: 10px 16px; background: var(--bg3);
+    font-size: 11px; font-weight: 600; color: var(--text);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .route {
+    display: flex; align-items: center; gap: 12px;
+    padding: 8px 16px; border-bottom: 1px solid var(--border);
+    font-size: 11px;
+  }
+  .route:last-child { border-bottom: none; }
+  .route:hover { background: var(--bg3); }
+  .method {
+    font-size: 9px; font-weight: 700; padding: 2px 7px;
+    border-radius: 4px; width: 38px; text-align: center; flex-shrink: 0;
+  }
+  .m-get  { background: rgba(74,222,158,0.12); color: var(--accent); }
+  .m-post { background: var(--info-dim);       color: var(--info); }
+  .m-put  { background: var(--warn-dim);        color: var(--warn); }
+  .m-del  { background: var(--danger-dim);      color: var(--danger); }
+  .route-path { font-family: var(--mono); color: var(--text); flex: 1; }
+  .route-desc { color: var(--muted); font-size: 10px; }
+  .route-roles { display: flex; gap: 4px; }
+  .rbadge {
+    font-size: 9px; padding: 1px 6px; border-radius: 10px;
+    font-weight: 600; border: 1px solid;
+  }
+  .rb-a  { background: var(--danger-dim);  color: var(--danger);  border-color: rgba(248,113,113,0.3); }
+  .rb-c  { background: var(--info-dim);    color: var(--info);    border-color: rgba(96,165,250,0.3); }
+  .rb-r  { background: var(--purple-dim);  color: var(--purple);  border-color: rgba(167,139,250,0.3); }
+  .rb-p  { background: var(--accent-dim);  color: var(--accent);  border-color: rgba(74,222,158,0.3); }
+
+  /* ── Workflows ── */
+  .wf-selector { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 20px; }
+  .wf-tab {
+    padding: 6px 14px; border-radius: 20px; font-size: 11px; font-weight: 500;
+    border: 1px solid var(--border2); color: var(--muted2); cursor: pointer;
+    transition: all .15s; background: transparent;
+  }
+  .wf-tab:hover { color: var(--text); border-color: var(--border2); background: var(--bg3); }
+  .wf-tab.active { background: var(--accent-dim); color: var(--accent); border-color: rgba(74,222,158,0.3); }
+  .wf-steps { display: flex; flex-direction: column; }
+  .wf-step { display: flex; gap: 14px; position: relative; padding-bottom: 24px; }
+  .wf-step:not(:last-child)::after {
+    content: ''; position: absolute; left: 16px; top: 33px; bottom: 0;
+    width: 1px; background: var(--border2);
+  }
+  .step-num {
+    width: 33px; height: 33px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; border: 1px solid;
+  }
+  .step-num.g  { background: var(--accent-dim);  color: var(--accent);  border-color: rgba(74,222,158,0.4); }
+  .step-num.b  { background: var(--info-dim);    color: var(--info);    border-color: rgba(96,165,250,0.4); }
+  .step-num.w  { background: var(--warn-dim);    color: var(--warn);    border-color: rgba(245,166,35,0.4); }
+  .step-num.r  { background: var(--danger-dim);  color: var(--danger);  border-color: rgba(248,113,113,0.4); }
+  .step-num.p  { background: var(--purple-dim);  color: var(--purple);  border-color: rgba(167,139,250,0.4); }
+  .step-body { flex: 1; padding-top: 6px; }
+  .step-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .step-desc { font-size: 11px; color: var(--muted2); line-height: 1.6; }
+  .step-tags { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 8px; }
+  .step-tag { font-size: 10px; padding: 2px 8px; border-radius: 10px; background: var(--bg3); color: var(--muted); border: 1px solid var(--border); }
+
+  /* ── Roles ── */
+  .roles-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .role-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r2); overflow: hidden; }
+  .role-head {
+    padding: 14px 18px; display: flex; align-items: center; gap: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .role-emoji { font-size: 22px; }
+  .role-name { font-size: 14px; font-weight: 600; }
+  .role-sub  { font-size: 11px; color: var(--muted); margin-top: 1px; }
+  .perm-list { padding: 12px 18px; display: flex; flex-direction: column; gap: 7px; }
+  .perm { font-size: 11px; display: flex; align-items: center; gap: 7px; }
+  .perm.allow { color: var(--muted2); }
+  .perm.deny  { color: var(--muted);  }
+  .pck { color: var(--accent); }
+  .pdx { color: var(--danger); opacity: .7; }
+
+  /* ── Folder tree ── */
+  .folder-tree {
+    font-family: var(--mono); font-size: 12px; line-height: 2;
+    background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r2); padding: 20px 24px;
+    color: var(--muted2);
+  }
+  .fd { color: var(--info); }
+  .ff { color: var(--muted2); }
+  .fc { color: var(--muted); font-size: 10px; }
+  .fhi { color: var(--accent); }
+
+  /* ── AI insights ── */
+  .ai-card {
+    background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r2); padding: 20px;
+    position: relative; overflow: hidden;
+  }
+  .ai-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  }
+  .ai-label { font-size: 10px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
+  .ai-text { font-size: 12px; line-height: 1.7; color: var(--muted2); }
+  .ai-highlight { color: var(--text); font-weight: 500; }
+  .ai-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+  .ai-chip { font-size: 10px; padding: 3px 9px; border-radius: 10px; background: var(--bg3); color: var(--muted); border: 1px solid var(--border); }
+
+  /* ── Progress ── */
+  .prog-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .prog-label { font-size: 11px; color: var(--muted2); width: 120px; flex-shrink: 0; }
+  .prog-bar { flex: 1; height: 4px; background: var(--bg4); border-radius: 2px; overflow: hidden; }
+  .prog-fill { height: 100%; border-radius: 2px; }
+  .prog-val { font-size: 11px; color: var(--muted); width: 30px; text-align: right; font-family: var(--mono); }
+
+  /* ── Timeline ── */
+  .timeline { display: flex; flex-direction: column; gap: 0; }
+  .tl-item { display: flex; gap: 12px; padding-bottom: 16px; position: relative; }
+  .tl-item:not(:last-child)::after { content:''; position:absolute; left:8px; top:18px; bottom:0; width:1px; background:var(--border); }
+  .tl-dot { width:17px; height:17px; border-radius:50%; border:2px solid; flex-shrink:0; margin-top:1px; }
+  .tl-dot.g { border-color:var(--accent); background:var(--accent-dim); }
+  .tl-dot.b { border-color:var(--info); background:var(--info-dim); }
+  .tl-dot.w { border-color:var(--warn); background:var(--warn-dim); }
+  .tl-txt { font-size:11px; color:var(--muted2); line-height:1.5; }
+  .tl-time { font-size:10px; color:var(--muted); margin-top:2px; }
+
+  /* ── Misc util ── */
+  .divider { height: 1px; background: var(--border); margin: 16px 0; }
+  .mono { font-family: var(--mono); }
+  .flex-row { display: flex; align-items: center; gap: 8px; }
+  .spacer { flex: 1; }
+  .text-muted { color: var(--muted); }
+  .text-sm { font-size: 11px; }
+  .mb8 { margin-bottom: 8px; }
+  .mb16 { margin-bottom: 16px; }
+  .mb20 { margin-bottom: 20px; }
+  .gap10 { gap: 10px; }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 2px; }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- ═══ SIDEBAR ═══ -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-mark">Mind<span>XI</span></div>
+      <div class="logo-sub">Research Platform</div>
+    </div>
+    <nav>
+      <div class="nav-section">
+        <div class="nav-label">Clinical</div>
+        <div class="nav-item active" onclick="show('dashboard')">
+          <span class="nav-icon">⬡</span> Dashboard
+        </div>
+        <div class="nav-item" onclick="show('patients')">
+          <span class="nav-icon">◎</span> Patients
+        </div>
+        <div class="nav-item" onclick="show('diagnoses')">
+          <span class="nav-icon">◈</span> Diagnoses
+        </div>
+        <div class="nav-item" onclick="show('notes')">
+          <span class="nav-icon">◻</span> Therapy Notes
+        </div>
+        <div class="nav-item" onclick="show('phq9')">
+          <span class="nav-icon">◷</span> PHQ-9
+          <span class="nav-badge">3</span>
+        </div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">Research</div>
+        <div class="nav-item" onclick="show('cohorts')">
+          <span class="nav-icon">⬡</span> Cohorts
+        </div>
+        <div class="nav-item" onclick="show('ai')">
+          <span class="nav-icon">◈</span> AI Analytics
+        </div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">Architecture</div>
+        <div class="nav-item" onclick="show('arch')">
+          <span class="nav-icon">◻</span> System Layers
+        </div>
+        <div class="nav-item" onclick="show('schema')">
+          <span class="nav-icon">◎</span> DB Schema
+        </div>
+        <div class="nav-item" onclick="show('apis')">
+          <span class="nav-icon">⬡</span> API Routes
+        </div>
+        <div class="nav-item" onclick="show('workflows')">
+          <span class="nav-icon">◷</span> Workflows
+        </div>
+        <div class="nav-item" onclick="show('roles')">
+          <span class="nav-icon">◈</span> Roles & Access
+        </div>
+        <div class="nav-item" onclick="show('folder')">
+          <span class="nav-icon">◻</span> Folder Structure
+        </div>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="avatar">DR</div>
+      <div class="avatar-info">
+        <div class="avatar-name">Dr. Reyes</div>
+        <div class="avatar-role">Senior Clinician</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ═══ MAIN ═══ -->
+  <main class="main">
+
+    <!-- ── DASHBOARD ── -->
+    <div id="panel-dashboard" class="panel active">
+      <div class="topbar">
+        <div>
+          <div class="topbar-title">Dashboard</div>
+          <div class="topbar-sub">Week of 12 May 2026 · MindXI Research Platform</div>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-ghost btn-sm">Export Report</button>
+          <button class="btn btn-primary btn-sm">+ New Patient</button>
+        </div>
+      </div>
+      <div class="content">
+        <div class="stats-row">
+          <div class="stat-card green">
+            <div class="stat-label">Active Patients</div>
+            <div class="stat-value">284</div>
+            <div class="stat-delta delta-up">↑ 12 this month</div>
+          </div>
+          <div class="stat-card blue">
+            <div class="stat-label">PHQ-9 Pending</div>
+            <div class="stat-value">47</div>
+            <div class="stat-delta delta-dn">↑ 3 overdue</div>
+          </div>
+          <div class="stat-card warn">
+            <div class="stat-label">Research Cohorts</div>
+            <div class="stat-value">8</div>
+            <div class="stat-delta delta-up">↑ 2 enrolling</div>
+          </div>
+          <div class="stat-card red">
+            <div class="stat-label">Risk Alerts</div>
+            <div class="stat-value">5</div>
+            <div class="stat-delta delta-dn">3 unreviewed</div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div>
+            <div class="sec-head">
+              <div class="sec-title">Recent Patient Activity</div>
+              <div class="sec-link" onclick="show('patients')">View all →</div>
+            </div>
+            <div class="tbl-wrap">
+              <table>
+                <thead><tr><th>Patient</th><th>Last Visit</th><th>PHQ-9</th><th>Status</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td class="primary">Sarah K.</td>
+                    <td>May 13</td>
+                    <td><span class="tag warn">12 · Mod</span></td>
+                    <td><span class="tag green">Active</span></td>
+                  </tr>
+                  <tr>
+                    <td class="primary">Arjun M.</td>
+                    <td>May 11</td>
+                    <td><span class="tag red">19 · Severe</span></td>
+                    <td><span class="tag red">Alert</span></td>
+                  </tr>
+                  <tr>
+                    <td class="primary">Priya L.</td>
+                    <td>May 10</td>
+                    <td><span class="tag blue">5 · Mild</span></td>
+                    <td><span class="tag green">Active</span></td>
+                  </tr>
+                  <tr>
+                    <td class="primary">Daniel F.</td>
+                    <td>May 9</td>
+                    <td><span class="tag gray">—</span></td>
+                    <td><span class="tag warn">Pending</span></td>
+                  </tr>
+                  <tr>
+                    <td class="primary">Meera J.</td>
+                    <td>May 8</td>
+                    <td><span class="tag green">3 · Min</span></td>
+                    <td><span class="tag green">Active</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div>
+            <div class="sec-head">
+              <div class="sec-title">Cohort Enrollment Progress</div>
+              <div class="sec-link" onclick="show('cohorts')">Manage →</div>
+            </div>
+            <div class="card">
+              <div class="prog-row">
+                <div class="prog-label">Ketamine Outcomes</div>
+                <div class="prog-bar"><div class="prog-fill" style="width:78%;background:var(--accent)"></div></div>
+                <div class="prog-val">78%</div>
+              </div>
+              <div class="prog-row">
+                <div class="prog-label">CBT + SSRI</div>
+                <div class="prog-bar"><div class="prog-fill" style="width:54%;background:var(--info)"></div></div>
+                <div class="prog-val">54%</div>
+              </div>
+              <div class="prog-row">
+                <div class="prog-label">Adolescent MDD</div>
+                <div class="prog-bar"><div class="prog-fill" style="width:33%;background:var(--warn)"></div></div>
+                <div class="prog-val">33%</div>
+              </div>
+              <div class="prog-row">
+                <div class="prog-label">PTSD Recovery</div>
+                <div class="prog-bar"><div class="prog-fill" style="width:92%;background:var(--purple)"></div></div>
+                <div class="prog-val">92%</div>
+              </div>
+              <div class="prog-row">
+                <div class="prog-label">Bipolar I Mgmt</div>
+                <div class="prog-bar"><div class="prog-fill" style="width:18%;background:var(--coral)"></div></div>
+                <div class="prog-val">18%</div>
+              </div>
+              <div class="divider"></div>
+              <div class="sec-head mb8">
+                <div class="sec-title">PHQ-9 Score Trend (90 days)</div>
+              </div>
+              <div class="spark">
+                <div class="spark-bar" style="height:40%;background:var(--danger)"></div>
+                <div class="spark-bar" style="height:55%;background:var(--warn)"></div>
+                <div class="spark-bar" style="height:60%;background:var(--warn)"></div>
+                <div class="spark-bar" style="height:50%;background:var(--warn)"></div>
+                <div class="spark-bar" style="height:38%;background:var(--info)"></div>
+                <div class="spark-bar" style="height:42%;background:var(--info)"></div>
+                <div class="spark-bar" style="height:30%;background:var(--accent)"></div>
+                <div class="spark-bar" style="height:25%;background:var(--accent)"></div>
+                <div class="spark-bar" style="height:20%;background:var(--accent)"></div>
+                <div class="spark-bar" style="height:22%;background:var(--accent)"></div>
+                <div class="spark-bar" style="height:15%;background:var(--accent)"></div>
+                <div class="spark-bar" style="height:18%;background:var(--accent)"></div>
+              </div>
+              <div class="score-labels"><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:20px">
+          <div class="sec-head">
+            <div class="sec-title">Recent Activity Log</div>
+          </div>
+          <div class="card">
+            <div class="timeline">
+              <div class="tl-item">
+                <div class="tl-dot g"></div>
+                <div><div class="tl-txt">PHQ-9 completed for <span style="color:var(--text)">Arjun M.</span> — Score: 19 (Severe)</div><div class="tl-time">Today · 10:42 AM · Dr. Reyes</div></div>
+              </div>
+              <div class="tl-item">
+                <div class="tl-dot b"></div>
+                <div><div class="tl-txt">Therapy note saved for <span style="color:var(--text)">Sarah K.</span> — Session #14</div><div class="tl-time">Today · 9:15 AM · Dr. Reyes</div></div>
+              </div>
+              <div class="tl-item">
+                <div class="tl-dot w"></div>
+                <div><div class="tl-txt">Patient <span style="color:var(--text)">Daniel F.</span> enrolled in Ketamine Outcomes cohort</div><div class="tl-time">Yesterday · 4:30 PM · Dr. Mehta</div></div>
+              </div>
+              <div class="tl-item">
+                <div class="tl-dot g"></div>
+                <div><div class="tl-txt">AI risk flag cleared for <span style="color:var(--text)">Priya L.</span></div><div class="tl-time">Yesterday · 2:11 PM · Dr. Reyes</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PATIENTS ── -->
+    <div id="panel-patients" class="panel">
+      <div class="topbar">
+        <div><div class="topbar-title">Patient Management</div><div class="topbar-sub">284 active patients</div></div>
+        <div class="topbar-actions">
+          <button class="btn btn-ghost btn-sm">Filters</button>
+          <button class="btn btn-primary btn-sm">+ New Patient</button>
+        </div>
+      </div>
+      <div class="content">
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>MRN</th><th>Name</th><th>Age</th><th>Diagnosis</th><th>PHQ-9</th><th>Clinician</th><th>Research</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td class="mono text-sm">MRN-0041</td><td class="primary">Sarah K.</td><td>34</td><td>MDD · F32.1</td><td><span class="tag warn">12</span></td><td>Dr. Reyes</td><td><span class="tag purple">Ketamine</span></td><td><span class="tag green">Active</span></td></tr>
+              <tr><td class="mono text-sm">MRN-0097</td><td class="primary">Arjun M.</td><td>28</td><td>PTSD · F43.1</td><td><span class="tag red">19</span></td><td>Dr. Reyes</td><td><span class="tag blue">PTSD Recovery</span></td><td><span class="tag red">Alert</span></td></tr>
+              <tr><td class="mono text-sm">MRN-0112</td><td class="primary">Priya L.</td><td>41</td><td>GAD · F41.1</td><td><span class="tag blue">5</span></td><td>Dr. Mehta</td><td><span class="tag gray">None</span></td><td><span class="tag green">Active</span></td></tr>
+              <tr><td class="mono text-sm">MRN-0156</td><td class="primary">Daniel F.</td><td>22</td><td>MDD · F32.0</td><td><span class="tag gray">—</span></td><td>Dr. Reyes</td><td><span class="tag purple">Ketamine</span></td><td><span class="tag warn">Pending</span></td></tr>
+              <tr><td class="mono text-sm">MRN-0178</td><td class="primary">Meera J.</td><td>55</td><td>Bipolar I · F31.1</td><td><span class="tag green">3</span></td><td>Dr. Mehta</td><td><span class="tag coral">Bipolar I</span></td><td><span class="tag green">Active</span></td></tr>
+              <tr><td class="mono text-sm">MRN-0203</td><td class="primary">Ravi S.</td><td>19</td><td>MDD · F32.2</td><td><span class="tag warn">14</span></td><td>Dr. Reyes</td><td><span class="tag warn">Adolescent</span></td><td><span class="tag green">Active</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── DIAGNOSES ── -->
+    <div id="panel-diagnoses" class="panel">
+      <div class="topbar">
+        <div><div class="topbar-title">Diagnosis Tracking</div><div class="topbar-sub">ICD-10 coded · versioned history</div></div>
+        <div class="topbar-actions"><button class="btn btn-primary btn-sm">+ Add Diagnosis</button></div>
+      </div>
+      <div class="content">
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Patient</th><th>ICD-10</th><th>Description</th><th>Onset</th><th>Severity</th><th>Clinician</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td class="primary">Sarah K.</td><td class="mono">F32.1</td><td>MDD, moderate</td><td>2023-09</td><td><span class="tag warn">Moderate</span></td><td>Dr. Reyes</td><td><span class="tag green">Active</span></td></tr>
+              <tr><td class="primary">Arjun M.</td><td class="mono">F43.1</td><td>PTSD</td><td>2022-04</td><td><span class="tag red">Severe</span></td><td>Dr. Reyes</td><td><span class="tag red">Acute</span></td></tr>
+              <tr><td class="primary">Priya L.</td><td class="mono">F41.1</td><td>Generalised anxiety</td><td>2024-01</td><td><span class="tag blue">Mild</span></td><td>Dr. Mehta</td><td><span class="tag green">Active</span></td></tr>
+              <tr><td class="primary">Meera J.</td><td class="mono">F31.1</td><td>Bipolar I, manic ep.</td><td>2018-11</td><td><span class="tag green">Stable</span></td><td>Dr. Mehta</td><td><span class="tag green">Managed</span></td></tr>
+              <tr><td class="primary">Ravi S.</td><td class="mono">F32.2</td><td>MDD, severe</td><td>2025-07</td><td><span class="tag warn">Moderate</span></td><td>Dr. Reyes</td><td><span class="tag green">Active</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── NOTES ── -->
+    <div id="panel-notes" class="panel">
+      <div class="topbar">
+        <div><div class="topbar-title">Therapy Notes</div><div class="topbar-sub">E2E encrypted · AI sentiment tagging</div></div>
+        <div class="topbar-actions"><button class="btn btn-primary btn-sm">+ New Session Note</button></div>
+      </div>
+      <div class="content">
+        <div class="two-col">
+          <div>
+            <div class="tbl-wrap">
+              <table>
+                <thead><tr><th>Patient</th><th>Date</th><th>Session</th><th>Sentiment</th></tr></thead>
+                <tbody>
+                  <tr><td class="primary">Sarah K.</td><td>May 13</td><td>#14</td><td><span class="tag green">Positive</span></td></tr>
+                  <tr><td class="primary">Arjun M.</td><td>May 11</td><td>#7</td><td><span class="tag red">Distressed</span></td></tr>
+                  <tr><td class="primary">Priya L.</td><td>May 10</td><td>#22</td><td><span class="tag blue">Neutral</span></td></tr>
+                  <tr><td class="primary">Meera J.</td><td>May 8</td><td>#31</td><td><span class="tag green">Positive</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Session Note — Sarah K. · #14</div>
+            <div class="tag blue mb16" style="font-size:10px">May 13, 2026 · 50 min · CBT</div>
+            <div style="font-size:12px;line-height:1.8;color:var(--muted2)">
+              Patient presented in improved mood compared to prior session. Reports reduced frequency of depressive episodes — approximately 2–3 per week vs 5–6. Sleep improving; averaging 7 hours.
+              <br><br>
+              Continued work on cognitive restructuring around workplace stressors. Patient identified three automatic negative thoughts and successfully challenged two. Homework: thought diary for perceived criticism events.
+            </div>
+            <div class="divider"></div>
+            <div class="ai-label">AI Sentiment Analysis</div>
+            <div class="ai-chips">
+              <span class="ai-chip">Hopeful</span>
+              <span class="ai-chip">Progress noted</span>
+              <span class="ai-chip">Sleep improvement</span>
+              <span class="ai-chip">Low crisis risk</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PHQ-9 ── -->
+    <div id="panel-phq9" class="panel">
+      <div class="topbar">
+        <div><div class="topbar-title">PHQ-9 Assessment</div><div class="topbar-sub">Patient Health Questionnaire · standardised scoring</div></div>
+        <div class="topbar-actions"><button class="btn btn-ghost btn-sm">View History</button><button class="btn btn-primary btn-sm">Submit Assessment</button></div>
+      </div>
+      <div class="content">
+        <div class="two-col">
+          <div class="card">
+            <div class="card-title">New Assessment — Arjun M.</div>
+            <div style="font-size:11px;color:var(--muted);margin-bottom:16px">Over the <strong style="color:var(--text)">last 2 weeks</strong>, how often have you been bothered by:</div>
+            <div id="phq-form">
+              <!-- Questions injected by JS -->
+            </div>
+          </div>
+          <div>
+            <div class="card mb16">
+              <div class="card-title">Score Interpretation</div>
+              <div class="score-bar-wrap">
+                <div class="score-bar">
+                  <div class="score-fill" id="score-fill" style="width:0%;background:var(--accent)"></div>
+                </div>
+                <div class="score-labels"><span>0</span><span>5</span><span>10</span><span>15</span><span>20</span><span>27</span></div>
+              </div>
+              <div style="margin-top:14px;display:flex;align-items:center;gap:10px">
+                <div style="font-family:var(--serif);font-size:36px;color:var(--text)" id="score-display">0</div>
+                <div>
+                  <div style="font-size:13px;font-weight:600" id="score-label">Minimal depression</div>
+                  <div style="font-size:11px;color:var(--muted)" id="score-action">Watchful waiting; repeat PHQ-9 at follow-up</div>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-title">PHQ-9 Trend — Arjun M.</div>
+              <div style="display:flex;gap:8px;align-items:flex-end;height:80px">
+                <div style="display:flex;flex-direction:column;align-items:center;gap:4px;flex:1">
+                  <div style="font-size:9px;color:var(--muted)">14</div>
+                  <div style="flex:1;width:100%;background:var(--warn);border-radius:2px 2px 0 0;min-height:4px" title="Feb"></div>
+                  <div style="font-size:9px;color:var(--muted)">Feb</div>
+                </div>
+                <div style="display:flex;flex-direction:column;align-items:center;gap:4px;flex:1">
+                  <div style="font-size:9px;color:var(--muted)">17</div>
+                  <div style="flex:1;width:100%;background:var(--danger);border-radius:2px 2px 0 0;height:80%" title="Mar"></div>
+                  <div style="font-size:9px;color:var(--muted)">Mar</div>
+                </div>
+                <div style="display:flex;flex-direction:column;align-items:center;gap:4px;flex:1">
+                  <div style="font-size:9px;color:var(--muted)">15</div>
+                  <div style="flex:1;width:100%;background:var(--danger);border-radius:2px 2px 0 0;height:70%" title="Apr"></div>
+                  <div style="font-size:9px;color:var(--muted)">Apr</div>
+                </div>
+                <div style="display:flex;flex-direction:column;align-items:center;gap:4px;flex:1">
+                  <div style="font-size:9px;color:var(--muted)" id="trend-latest">—</div>
+                  <div style="flex:1;width:100%;background:var(--info);border-radius:2px 2px 0 0;height:50%" id="trend-bar" title="May"></div>
+                  <div style="font-size:9px;color:var(--muted)">May</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── COHORTS ── -->
+    <div id="panel-cohorts" class="panel">
+      <div class="topbar">
+        <div><div class="topbar-title">Research Cohorts</div><div class="topbar-sub">8 active studies · IRB approved</div></div>
+        <div class="topbar-actions"><button class="btn btn-primary btn-sm">+ New Cohort</button></div>
+      </div>
+      <div class="content">
+        <div class="three-col">
+          <div class="card">
+            <div class="flex-row mb8"><span class="tag purple">Enrolling</span><span class="spacer"></span><span style="font-size:10px;color:var(--muted)">IRB-2024-041</span></div>
+            <div style="font-size:15px;font-weight:600;margin-bottom:4px">Ketamine Therapy Outcomes</div>
+            <div style="font-size:11px;color:var(--muted);margin-bottom:14px">Treatment-resistant MDD, 18–65</div>
+            <div class="prog-row"><div class="prog-label" style="width:80px">Enrolled</div><div class="prog-bar"><div class="prog-fill" style="width:78%;background:var(--purple)"></div></div><div class="prog-val">39/50</div></div>
+            <div class="divider"></div>
+            <div style="font-size:11px;color:var(--muted)">Lead: Dr. Mehta · Started Feb 2025</div>
+          </div>
+          <div class="card">
+            <div class="flex-row mb8"><span class="tag blue">Active</span><span class="spacer"></span><span style="font-size:10px;color:var(--muted)">IRB-2023-118</span></div>
+            <div style="font-size:15px;font-weight:600;margin-bottom:4px">PTSD Recovery Pathways</div>
+            <div style="font-size:11px;color:var(--muted);margin-bottom:14px">Trauma-focused CBT vs EMDR</div>
+            <div class="prog-row"><div class="prog-label" style="width:80px">Enrolled</div><div class="prog-bar"><div class="prog-fill" style="width:92%;background:var(--info)"></div></div><div class="prog-val">46/50</div></div>
+            <div class="divider"></div>
+            <div style="font-size:11px;color:var(--muted)">Lead: Dr. Reyes · Started Oct 2023</div>
+          </div>
+          <div class="card">
+            <div class="flex-row mb8"><span class="tag warn">Enrolling</span><span class="spacer"></span><span style="font-size:10px;color:var(--muted)">IRB-2025-007</span></div>
+            <div style="font-size:15px;font-weight:600;margin-bottom:4px">Adolescent MDD Biomarkers</div>
+            <div style="font-size:11px;color:var(--muted);margin-bottom:14px">Longitudinal, ages 14–21</div>
+            <div class="prog-row"><div class="prog-label" style="width:80px">Enrolled</div><div class="prog-bar"><div class="prog-fill" style="width:33%;background:var(--warn)"></div></div><div class="prog-val">20/60</div></div>
+            <div class="divider"></div>
+            <div style="font-size:11px;color:var(--muted)">Lead: Dr. Mehta · Started Jan 2026</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── AI ANALYTICS ── -->
+    <div id="panel-ai" class="panel">
+      <div class="topbar">
+        <div><div class="topbar-title">AI Analytics</div><div class="topbar-sub">Powered by Claude API · de-identified cohort data</div></div>
+      </div>
+      <div class="content">
+        <div class="two-col">
+          <div>
+            <div class="ai-card mb16">
+              <div class="ai-label">Population Insight</div>
+              <div class="ai-text">Across the <span class="ai-highlight">Ketamine Outcomes</span> cohort (n=39), mean PHQ-9 scores dropped <span class="ai-highlight">38% over 12 weeks</span>. Patients with comorbid anxiety (n=14) showed slower response; consider stratified re-analysis.</div>
+              <div class="ai-chips">
+                <span class="ai-chip">Treatment response</span><span class="ai-chip">Comorbidity signal</span><span class="ai-chip">High confidence</span>
+              </div>
+            </div>
+            <div class="ai-card mb16">
+              <div class="ai-label">Risk Stratification</div>
+              <div class="ai-text"><span class="ai-highlight">3 patients</span> flagged for elevated suicide ideation risk based on therapy note sentiment shift + PHQ-9 item 9 scores. Immediate clinical review recommended.</div>
+              <div class="ai-chips">
+                <span class="ai-chip" style="color:var(--danger);border-color:rgba(248,113,113,0.3);background:var(--danger-dim)">Action required</span>
+              </div>
+            </div>
+            <div class="ai-card">
+              <div class="ai-label">Therapy Note Summary — Sarah K.</div>
+              <div class="ai-text">Sessions 11–14 show consistent <span class="ai-highlight">positive trajectory</span>. Language complexity increasing, catastrophising frequency down 60%. Predicted PHQ-9 at next assessment: <span class="ai-highlight">8–10 (mild)</span>.</div>
+              <div class="ai-chips">
+                <span class="ai-chip">NLP analysis</span><span class="ai-chip">14 sessions</span><span class="ai-chip">Trend: improving</span>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="card">
+              <div class="card-title">Model Stack</div>
+              <div style="display:flex;flex-direction:column;gap:10px">
+                <div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--bg3);border-radius:var(--r);border:1px solid var(--border)">
+                  <div style="width:8px;height:8px;border-radius:50%;background:var(--accent);flex-shrink:0"></div>
+                  <div style="flex:1">
+                    <div style="font-size:12px;font-weight:600">Claude API (Sonnet 4)</div>
+                    <div style="font-size:10px;color:var(--muted)">Patient summaries, cohort insights, risk flags</div>
+                  </div>
+                  <span class="tag green" style="font-size:9px">Live</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--bg3);border-radius:var(--r);border:1px solid var(--border)">
+                  <div style="width:8px;height:8px;border-radius:50%;background:var(--info);flex-shrink:0"></div>
+                  <div style="flex:1">
+                    <div style="font-size:12px;font-weight:600">OpenAI text-embedding-3</div>
+                    <div style="font-size:10px;color:var(--muted)">Therapy note similarity & clustering</div>
+                  </div>
+                  <span class="tag green" style="font-size:9px">Live</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--bg3);border-radius:var(--r);border:1px solid var(--border)">
+                  <div style="width:8px;height:8px;border-radius:50%;background:var(--muted);flex-shrink:0"></div>
+                  <div style="flex:1">
+                    <div style="font-size:12px;font-weight:600">pgvector (Supabase)</div>
+                    <div style="font-size:10px;color:var(--muted)">Vector storage for embeddings</div>
+                  </div>
+                  <span class="tag gray" style="font-size:9px">Config</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--bg3);border-radius:var(--r);border:1px solid var(--border)">
+                  <div style="width:8px;height:8px;border-radius:50%;background:var(--warn);flex-shrink:0"></div>
+                  <div style="flex:1">
+                    <div style="font-size:12px;font-weight:600">Custom Risk Model (Python)</div>
+                    <div style="font-size:10px;color:var(--muted)">PHQ-9 + note sentiment → risk score</div>
+                  </div>
+                  <span class="tag warn" style="font-size:9px">Beta</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── ARCHITECTURE ── -->
+    <div id="panel-arch" class="panel">
+      <div class="topbar"><div><div class="topbar-title">System Architecture</div><div class="topbar-sub">Full-stack layer diagram</div></div></div>
+      <div class="content">
+        <div class="arch-layers">
+          <div class="arch-layer">
+            <div class="arch-layer-head"><div class="arch-dot" style="background:var(--info)"></div>Clients</div>
+            <div class="arch-chips">
+              <span class="arch-chip ac-blue">Clinician Dashboard</span>
+              <span class="arch-chip ac-blue">Patient Portal</span>
+              <span class="arch-chip ac-blue">Researcher Analytics UI</span>
+              <span class="arch-chip ac-blue">Admin Console</span>
+              <span class="arch-chip ac-gray">Mobile (Future)</span>
+            </div>
+          </div>
+          <div class="arch-arrow">↕ HTTPS / REST + WebSocket</div>
+          <div class="arch-layer">
+            <div class="arch-layer-head"><div class="arch-dot" style="background:var(--accent)"></div>API Gateway & Auth</div>
+            <div class="arch-chips">
+              <span class="arch-chip ac-green">Next.js API Routes</span>
+              <span class="arch-chip ac-green">Supabase Auth + RBAC</span>
+              <span class="arch-chip ac-green">JWT Role Claims</span>
+              <span class="arch-chip ac-green">Rate Limiting</span>
+              <span class="arch-chip ac-green">Audit Logging (HIPAA)</span>
+              <span class="arch-chip ac-green">E2E Encryption (AES-256)</span>
+            </div>
+          </div>
+          <div class="arch-arrow">↕ Internal service calls</div>
+          <div class="arch-layer">
+            <div class="arch-layer-head"><div class="arch-dot" style="background:var(--warn)"></div>Core Services (NestJS)</div>
+            <div class="arch-chips">
+              <span class="arch-chip ac-warn">Patient Service</span>
+              <span class="arch-chip ac-warn">Diagnosis Service</span>
+              <span class="arch-chip ac-warn">Therapy Notes Service</span>
+              <span class="arch-chip ac-warn">PHQ-9 Assessment Service</span>
+              <span class="arch-chip ac-warn">Research Cohort Service</span>
+              <span class="arch-chip ac-warn">AI Analytics Service</span>
+              <span class="arch-chip ac-warn">Notification Service</span>
+              <span class="arch-chip ac-warn">Audit Service</span>
+            </div>
+          </div>
+          <div class="arch-arrow">↕ Prisma ORM / SQL queries</div>
+          <div class="arch-layer">
+            <div class="arch-layer-head"><div class="arch-dot" style="background:var(--danger)"></div>Data Layer</div>
+            <div class="arch-chips">
+              <span class="arch-chip ac-red">PostgreSQL 16 (primary)</span>
+              <span class="arch-chip ac-red">Redis (cache + sessions)</span>
+              <span class="arch-chip ac-red">pgvector (embeddings)</span>
+              <span class="arch-chip ac-red">S3-compatible (PHI files)</span>
+              <span class="arch-chip ac-gray">Supabase (auth + realtime)</span>
+            </div>
+          </div>
+          <div class="arch-arrow">↕ External API calls</div>
+          <div class="arch-layer">
+            <div class="arch-layer-head"><div class="arch-dot" style="background:var(--purple)"></div>AI & External Services</div>
+            <div class="arch-chips">
+              <span class="arch-chip ac-purple">Claude API (Sonnet 4)</span>
+              <span class="arch-chip ac-purple">OpenAI Embeddings</span>
+              <span class="arch-chip ac-gray">SendGrid (HIPAA Email)</span>
+              <span class="arch-chip ac-gray">Twilio (SMS Alerts)</span>
+              <span class="arch-chip ac-gray">FHIR / HL7 (Future EHR)</span>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:12px;padding:12px 16px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);font-size:11px;color:var(--muted)">
+          <strong style="color:var(--accent)">Stack:</strong> Next.js · NestJS · PostgreSQL · Redis · Supabase · Vercel · Claude API · pgvector
+        </div>
+      </div>
+    </div>
+
+    <!-- ── DB SCHEMA ── -->
+    <div id="panel-schema" class="panel">
+      <div class="topbar"><div><div class="topbar-title">Database Schema</div><div class="topbar-sub">PostgreSQL 16 · 8 core tables</div></div></div>
+      <div class="content">
+        <div class="schema-grid">
+          <div class="schema-table">
+            <div class="schema-head" style="background:var(--info-dim);color:var(--info)"><span class="schema-icon">👤</span> users</div>
+            <div class="schema-field">id <span class="f-pk">PK</span></div>
+            <div class="schema-field">email</div>
+            <div class="schema-field">password_hash</div>
+            <div class="schema-field">role <span class="f-idx">IDX</span></div>
+            <div class="schema-field">mfa_secret</div>
+            <div class="schema-field">created_at</div>
+            <div class="schema-field">last_login</div>
+          </div>
+          <div class="schema-table">
+            <div class="schema-head" style="background:var(--accent-dim);color:var(--accent)"><span class="schema-icon">🫀</span> patients</div>
+            <div class="schema-field">id <span class="f-pk">PK</span></div>
+            <div class="schema-field">user_id <span class="f-fk">FK</span></div>
+            <div class="schema-field">mrn <span class="f-idx">IDX</span></div>
+            <div class="schema-field">date_of_birth</div>
+            <div class="schema-field">primary_clinician_id <span class="f-fk">FK</span></div>
+            <div class="schema-field">consent_signed_at</div>
+            <div class="schema-field">research_eligible</div>
+          </div>
+          <div class="schema-table">
+            <div class="schema-head" style="background:var(--warn-dim);color:var(--warn)"><span class="schema-icon">🩺</span> diagnoses</div>
+            <div class="schema-field">id <span class="f-pk">PK</span></div>
+            <div class="schema-field">patient_id <span class="f-fk">FK</span></div>
+            <div class="schema-field">icd10_code <span class="f-idx">IDX</span></div>
+            <div class="schema-field">clinician_id <span class="f-fk">FK</span></div>
+            <div class="schema-field">severity</div>
+            <div class="schema-field">onset_date</div>
+            <div class="schema-field">status</div>
+          </div>
+          <div class="schema-table">
+            <div class="schema-head" style="background:var(--purple-dim);color:var(--purple)"><span class="schema-icon">📝</span> therapy_notes</div>
+            <div class="schema-field">id <span class="f-pk">PK</span></div>
+            <div class="schema-field">patient_id <span class="f-fk">FK</span></div>
+            <div class="schema-field">clinician_id <span class="f-fk">FK</span></div>
+            <div class="schema-field">content_encrypted</div>
+            <div class="schema-field">session_date <span class="f-idx">IDX</span></div>
+            <div class="schema-field">sentiment_score</div>
+            <div class="schema-field">embedding (vector) <span class="f-idx">IDX</span></div>
+          </div>
+          <div class="schema-table">
+            <div class="schema-head" style="background:var(--danger-dim);color:var(--danger)"><span class="schema-icon">📋</span> phq9_assessments</div>
+            <div class="schema-field">id <span class="f-pk">PK</span></div>
+            <div class="schema-field">patient_id <span class="f-fk">FK</span></div>
+            <div class="schema-field">clinician_id <span class="f-fk">FK</span></div>
+            <div class="schema-field">answers int[9]</div>
+            <div class="schema-field">total_score <span class="f-idx">IDX</span></div>
+            <div class="schema-field">severity_label</div>
+            <div class="schema-field">completed_at</div>
+          </div>
+          <div class="schema-table">
+            <div class="schema-head" style="background:var(--coral-dim);color:var(--coral)"><span class="schema-icon">🔬</span> research_cohorts</div>
+            <div class="schema-field">id <span class="f-pk">PK</span></div>
+            <div class="schema-field">name</div>
+            <div class="schema-field">lead_researcher_id <span class="f-fk">FK</span></div>
+            <div class="schema-field">irb_number</div>
+            <div class="schema-field">inclusion_criteria JSON</div>
+            <div class="schema-field">status</div>
+            <div class="schema-field">start_date</div>
+          </div>
+          <div class="schema-table">
+            <div class="schema-head" style="background:var(--bg3);color:var(--muted2)"><span class="schema-icon">🔗</span> cohort_members</div>
+            <div class="schema-field">cohort_id <span class="f-fk">FK</span></div>
+            <div class="schema-field">patient_id <span class="f-fk">FK</span></div>
+            <div class="schema-field">enrolled_at</div>
+            <div class="schema-field">consent_id <span class="f-fk">FK</span></div>
+            <div class="schema-field">status</div>
+          </div>
+          <div class="schema-table">
+            <div class="schema-head" style="background:var(--warn-dim);color:var(--warn)"><span class="schema-icon">📜</span> audit_logs</div>
+            <div class="schema-field">id <span class="f-pk">PK</span></div>
+            <div class="schema-field">user_id <span class="f-fk">FK</span></div>
+            <div class="schema-field">action <span class="f-idx">IDX</span></div>
+            <div class="schema-field">resource_type</div>
+            <div class="schema-field">resource_id</div>
+            <div class="schema-field">ip_address</div>
+            <div class="schema-field">timestamp <span class="f-idx">IDX</span></div>
+          </div>
+        </div>
+        <div style="margin-top:10px;font-size:11px;color:var(--muted)">PK = primary key · FK = foreign key · IDX = indexed</div>
+      </div>
+    </div>
+
+    <!-- ── API ROUTES ── -->
+    <div id="panel-apis" class="panel">
+      <div class="topbar"><div><div class="topbar-title">API Routes</div><div class="topbar-sub">REST · JWT-protected · role-scoped</div></div></div>
+      <div class="content">
+        <div style="margin-bottom:8px;font-size:11px;color:var(--muted)">
+          <span class="rbadge rb-a">admin</span>&nbsp;
+          <span class="rbadge rb-c">clinician</span>&nbsp;
+          <span class="rbadge rb-r">researcher</span>&nbsp;
+          <span class="rbadge rb-p">patient*</span>
+          &nbsp;&nbsp;*self-access only
+        </div>
+        <div class="two-col">
+          <div>
+            <div class="api-group">
+              <div class="api-group-head">🔐 Auth</div>
+              <div class="route"><span class="method m-post">POST</span><span class="route-path">/api/auth/login</span><span class="route-desc">MFA + JWT issue</span></div>
+              <div class="route"><span class="method m-post">POST</span><span class="route-path">/api/auth/refresh</span><span class="route-desc">Rotate token</span></div>
+              <div class="route"><span class="method m-post">POST</span><span class="route-path">/api/auth/logout</span><span class="route-desc">Invalidate session</span></div>
+            </div>
+            <div class="api-group">
+              <div class="api-group-head">👤 Patients</div>
+              <div class="route"><span class="method m-get">GET</span><span class="route-path">/api/patients</span><div class="route-roles"><span class="rbadge rb-a">admin</span><span class="rbadge rb-c">clinician</span></div></div>
+              <div class="route"><span class="method m-post">POST</span><span class="route-path">/api/patients</span><div class="route-roles"><span class="rbadge rb-c">clinician</span></div></div>
+              <div class="route"><span class="method m-get">GET</span><span class="route-path">/api/patients/:id</span><div class="route-roles"><span class="rbadge rb-c">clinician</span><span class="rbadge rb-p">patient*</span></div></div>
+              <div class="route"><span class="method m-put">PUT</span><span class="route-path">/api/patients/:id</span><div class="route-roles"><span class="rbadge rb-c">clinician</span></div></div>
+            </div>
+            <div class="api-group">
+              <div class="api-group-head">🩺 Diagnoses</div>
+              <div class="route"><span class="method m-get">GET</span><span class="route-path">/api/patients/:id/diagnoses</span><div class="route-roles"><span class="rbadge rb-c">clinician</span></div></div>
+              <div class="route"><span class="method m-post">POST</span><span class="route-path">/api/patients/:id/diagnoses</span><div class="route-roles"><span class="rbadge rb-c">clinician</span></div></div>
+              <div class="route"><span class="method m-put">PUT</span><span class="route-path">/api/diagnoses/:id</span><div class="route-roles"><span class="rbadge rb-c">clinician</span></div></div>
+            </div>
+            <div class="api-group">
+              <div class="api-group-head">📝 Therapy Notes</div>
+              <div class="route"><span class="method m-get">GET</span><span class="route-path">/api/notes?patient_id=</span><div class="route-roles"><span class="rbadge rb-c">clinician</span></div></div>
+              <div class="route"><span class="method m-post">POST</span><span class="route-path">/api/notes</span><div class="route-roles"><span class="rbadge rb-c">clinician</span></div></div>
+              <div class="route"><span class="method m-get">GET</span><span class="route-path">/api/notes/:id/sentiment</span><div class="route-roles"><span class="rbadge rb-c">clinician</span><span class="rbadge rb-r">researcher</span></div></div>
+            </div>
+          </div>
+          <div>
+            <div class="api-group">
+              <div class="api-group-head">📋 PHQ-9</div>
+              <div class="route"><span class="method m-post">POST</span><span class="route-path">/api/assessments/phq9</span><div class="route-roles"><span class="rbadge rb-c">clinician</span><span class="rbadge rb-p">patient</span></div></div>
+              <div class="route"><span class="method m-get">GET</span><span class="route-path">/api/assessments/phq9?patient=</span><div class="route-roles"><span class="rbadge rb-c">clinician</span></div></div>
+              <div class="route"><span class="method m-get">GET</span><span class="route-path">/api/assessments/phq9/trend/:id</span><div class="route-roles"><span class="rbadge rb-c">clinician</span><span class="rbadge rb-r">researcher</span></div></div>
+            </div>
+            <div class="api-group">
+              <div class="api-group-head">🔬 Research Cohorts</div>
+              <div class="route"><span class="method m-get">GET</span><span class="route-path">/api/cohorts</span><div class="route-roles"><span class="rbadge rb-r">researcher</span><span class="rbadge rb-a">admin</span></div></div>
+              <div class="route"><span class="method m-post">POST</span><span class="route-path">/api/cohorts</span><div class="route-roles"><span class="rbadge rb-r">researcher</span></div></div>
+              <div class="route"><span class="method m-post">POST</span><span class="route-path">/api/cohorts/:id/enroll</span><div class="route-roles"><span class="rbadge rb-r">researcher</span></div></div>
+              <div class="route"><span class="method m-get">GET</span><span class="route-path">/api/cohorts/:id/analytics</span><div class="route-roles"><span class="rbadge rb-r">researcher</span></div></div>
+            </div>
+            <div class="api-group">
+              <div class="api-group-head">🧠 AI Analytics</div>
+              <div class="route"><span class="method m-post">POST</span><span class="route-path">/api/ai/summarize-patient</span><div class="route-roles"><span class="rbadge rb-c">clinician</span></div></div>
+              <div class="route"><span class="method m-post">POST</span><span class="route-path">/api/ai/cohort-insights</span><div class="route-roles"><span class="rbadge rb-r">researcher</span></div></div>
+              <div class="route"><span class="method m-post">POST</span><span class="route-path">/api/ai/risk-flag</span><div class="route-roles"><span class="rbadge rb-c">clinician</span></div></div>
+              <div class="route"><span class="method m-get">GET</span><span class="route-path">/api/ai/sentiment/:noteId</span><div class="route-roles"><span class="rbadge rb-c">clinician</span></div></div>
+            </div>
+            <div class="api-group">
+              <div class="api-group-head">📜 Admin / Audit</div>
+              <div class="route"><span class="method m-get">GET</span><span class="route-path">/api/admin/users</span><div class="route-roles"><span class="rbadge rb-a">admin</span></div></div>
+              <div class="route"><span class="method m-get">GET</span><span class="route-path">/api/admin/audit-logs</span><div class="route-roles"><span class="rbadge rb-a">admin</span></div></div>
+              <div class="route"><span class="method m-post">POST</span><span class="route-path">/api/admin/export</span><div class="route-roles"><span class="rbadge rb-a">admin</span></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── WORKFLOWS ── -->
+    <div id="panel-workflows" class="panel">
+      <div class="topbar"><div><div class="topbar-title">Clinical Workflows</div><div class="topbar-sub">Step-by-step process maps</div></div></div>
+      <div class="content">
+        <div class="wf-selector">
+          <div class="wf-tab active" onclick="selectWf('intake',this)">Patient Intake</div>
+          <div class="wf-tab" onclick="selectWf('phq9',this)">PHQ-9 Assessment</div>
+          <div class="wf-tab" onclick="selectWf('note',this)">Therapy Note + AI</div>
+          <div class="wf-tab" onclick="selectWf('cohort',this)">Cohort Enrollment</div>
+          <div class="wf-tab" onclick="selectWf('risk',this)">Risk Alert</div>
+        </div>
+        <div class="two-col">
+          <div class="wf-steps" id="wf-steps"></div>
+          <div class="card" id="wf-info" style="font-size:12px;color:var(--muted2);line-height:1.8"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── ROLES ── -->
+    <div id="panel-roles" class="panel">
+      <div class="topbar"><div><div class="topbar-title">Roles & Access Control</div><div class="topbar-sub">JWT-enforced RBAC · row-level security via Supabase</div></div></div>
+      <div class="content">
+        <div class="roles-grid">
+          <div class="role-card">
+            <div class="role-head" style="border-left:3px solid var(--danger)">
+              <div class="role-emoji">🛡️</div>
+              <div><div class="role-name">Admin</div><div class="role-sub">Full system access · no clinical write</div></div>
+            </div>
+            <div class="perm-list">
+              <div class="perm allow"><span class="pck">✓</span> Create / deactivate user accounts</div>
+              <div class="perm allow"><span class="pck">✓</span> View all patients (de-identified)</div>
+              <div class="perm allow"><span class="pck">✓</span> Full audit log access</div>
+              <div class="perm allow"><span class="pck">✓</span> Configure RBAC policies</div>
+              <div class="perm allow"><span class="pck">✓</span> Export de-identified datasets</div>
+              <div class="perm deny"><span class="pdx">✗</span> Cannot write therapy notes</div>
+              <div class="perm deny"><span class="pdx">✗</span> Cannot create diagnoses</div>
+            </div>
+          </div>
+          <div class="role-card">
+            <div class="role-head" style="border-left:3px solid var(--info)">
+              <div class="role-emoji">🩺</div>
+              <div><div class="role-name">Clinician</div><div class="role-sub">Assigned patients only · full clinical write</div></div>
+            </div>
+            <div class="perm-list">
+              <div class="perm allow"><span class="pck">✓</span> Create & edit patients (assigned)</div>
+              <div class="perm allow"><span class="pck">✓</span> Record diagnoses (ICD-10)</div>
+              <div class="perm allow"><span class="pck">✓</span> Write therapy notes (encrypted)</div>
+              <div class="perm allow"><span class="pck">✓</span> Administer PHQ-9</div>
+              <div class="perm allow"><span class="pck">✓</span> Request AI patient summaries</div>
+              <div class="perm deny"><span class="pdx">✗</span> Cannot access other clinicians' patients</div>
+              <div class="perm deny"><span class="pdx">✗</span> Cannot create research cohorts</div>
+            </div>
+          </div>
+          <div class="role-card">
+            <div class="role-head" style="border-left:3px solid var(--purple)">
+              <div class="role-emoji">🔬</div>
+              <div><div class="role-name">Researcher</div><div class="role-sub">Cohort data only · de-identified access</div></div>
+            </div>
+            <div class="perm-list">
+              <div class="perm allow"><span class="pck">✓</span> Create & manage cohorts (IRB-linked)</div>
+              <div class="perm allow"><span class="pck">✓</span> Enroll consented patients</div>
+              <div class="perm allow"><span class="pck">✓</span> Access aggregated PHQ-9 data</div>
+              <div class="perm allow"><span class="pck">✓</span> Request AI cohort insights</div>
+              <div class="perm allow"><span class="pck">✓</span> Export anonymised datasets</div>
+              <div class="perm deny"><span class="pdx">✗</span> Cannot view identified patient records</div>
+              <div class="perm deny"><span class="pdx">✗</span> Cannot read therapy note content</div>
+            </div>
+          </div>
+          <div class="role-card">
+            <div class="role-head" style="border-left:3px solid var(--accent)">
+              <div class="role-emoji">🙍</div>
+              <div><div class="role-name">Patient</div><div class="role-sub">Own data only · self-service assessments</div></div>
+            </div>
+            <div class="perm-list">
+              <div class="perm allow"><span class="pck">✓</span> View own profile & records</div>
+              <div class="perm allow"><span class="pck">✓</span> Self-administer PHQ-9</div>
+              <div class="perm allow"><span class="pck">✓</span> View own PHQ-9 score history</div>
+              <div class="perm allow"><span class="pck">✓</span> Provide / revoke research consent</div>
+              <div class="perm deny"><span class="pdx">✗</span> Cannot view therapy note content</div>
+              <div class="perm deny"><span class="pdx">✗</span> Cannot view other patients</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── FOLDER ── -->
+    <div id="panel-folder" class="panel">
+      <div class="topbar"><div><div class="topbar-title">Folder Structure</div><div class="topbar-sub">Next.js monorepo · production layout</div></div></div>
+      <div class="content">
+        <div class="folder-tree">
+<span class="fd">mindxi/</span><br>
+├── <span class="fd">apps/</span><br>
+│   ├── <span class="fd">web/</span>  <span class="fc">← Next.js 15 frontend</span><br>
+│   │   ├── <span class="fd">app/</span>  <span class="fc">← App Router</span><br>
+│   │   │   ├── <span class="fd">(auth)/</span> login/ register/<br>
+│   │   │   ├── <span class="fd">(dashboard)/</span><br>
+│   │   │   │   ├── <span class="fd">patients/</span> <span class="fc">page.tsx [id]/page.tsx</span><br>
+│   │   │   │   ├── <span class="fd">diagnoses/</span> <span class="fc">page.tsx</span><br>
+│   │   │   │   ├── <span class="fd">notes/</span> <span class="fc">page.tsx [id]/page.tsx</span><br>
+│   │   │   │   ├── <span class="fd">assessments/phq9/</span> <span class="fc">page.tsx</span><br>
+│   │   │   │   ├── <span class="fd">cohorts/</span> <span class="fc">page.tsx [id]/page.tsx</span><br>
+│   │   │   │   └── <span class="fd">analytics/</span> <span class="fc">page.tsx</span><br>
+│   │   │   └── <span class="fd">api/</span>  <span class="fc">← API routes (gateway)</span><br>
+│   │   │       ├── <span class="fd">auth/</span> <span class="fhi">login/ refresh/ logout/</span><br>
+│   │   │       ├── <span class="fd">patients/</span> <span class="fhi">route.ts [id]/route.ts</span><br>
+│   │   │       ├── <span class="fd">diagnoses/</span> <span class="fhi">route.ts</span><br>
+│   │   │       ├── <span class="fd">notes/</span> <span class="fhi">route.ts</span><br>
+│   │   │       ├── <span class="fd">assessments/phq9/</span> <span class="fhi">route.ts</span><br>
+│   │   │       ├── <span class="fd">cohorts/</span> <span class="fhi">route.ts</span><br>
+│   │   │       └── <span class="fd">ai/</span> <span class="fhi">summarize/ insights/ risk-flag/</span><br>
+│   │   ├── <span class="fd">components/</span><br>
+│   │   │   ├── <span class="fd">ui/</span> <span class="fc">button input table badge chart</span><br>
+│   │   │   ├── <span class="fd">patients/</span> <span class="fc">PatientCard PatientTable</span><br>
+│   │   │   ├── <span class="fd">phq9/</span> <span class="fc">PHQ9Form PHQ9Chart ScoreBadge</span><br>
+│   │   │   ├── <span class="fd">notes/</span> <span class="fc">NoteEditor SentimentBadge</span><br>
+│   │   │   └── <span class="fd">cohorts/</span> <span class="fc">CohortCard EnrollModal</span><br>
+│   │   └── <span class="fd">lib/</span> <span class="fc">auth.ts api.ts crypto.ts rbac.ts</span><br>
+│   └── <span class="fd">api/</span>  <span class="fc">← NestJS backend services</span><br>
+│       ├── <span class="fd">src/</span><br>
+│       │   ├── <span class="fd">patients/</span> <span class="fc">patients.service.ts .controller.ts .dto.ts</span><br>
+│       │   ├── <span class="fd">diagnoses/</span> <span class="fc">diagnoses.service.ts</span><br>
+│       │   ├── <span class="fd">notes/</span> <span class="fc">notes.service.ts encryption.service.ts</span><br>
+│       │   ├── <span class="fd">phq9/</span> <span class="fc">phq9.service.ts scoring.util.ts</span><br>
+│       │   ├── <span class="fd">cohorts/</span> <span class="fc">cohorts.service.ts</span><br>
+│       │   ├── <span class="fd">ai/</span> <span class="fc">claude.service.ts embeddings.service.ts risk.service.ts</span><br>
+│       │   ├── <span class="fd">auth/</span> <span class="fc">jwt.strategy.ts rbac.guard.ts mfa.service.ts</span><br>
+│       │   └── <span class="fd">audit/</span> <span class="fc">audit.interceptor.ts audit.service.ts</span><br>
+├── <span class="fd">packages/</span><br>
+│   ├── <span class="fd">db/</span> <span class="fc">← Prisma schema + migrations</span><br>
+│   │   ├── <span class="fhi">schema.prisma</span><br>
+│   │   └── <span class="fd">migrations/</span><br>
+│   ├── <span class="fd">types/</span> <span class="fc">← Shared TypeScript types</span><br>
+│   └── <span class="fd">config/</span> <span class="fc">← Env schemas (Zod)</span><br>
+├── <span class="fd">python/</span>  <span class="fc">← ML microservices</span><br>
+│   ├── <span class="fd">risk_model/</span> <span class="fc">train.py serve.py</span><br>
+│   └── <span class="fd">nlp/</span> <span class="fc">sentiment.py embeddings.py</span><br>
+├── <span class="fhi">docker-compose.yml</span><br>
+├── <span class="fhi">turbo.json</span>  <span class="fc">← Turborepo config</span><br>
+└── <span class="fhi">.env.example</span>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+  // ── Navigation ──
+  function show(id) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('panel-' + id).classList.add('active');
+    event && event.currentTarget && event.currentTarget.classList.add('active');
+    // Fallback: find nav item by text match
+    const navItems = document.querySelectorAll('.nav-item');
+    navItems.forEach(ni => {
+      if (ni.getAttribute('onclick') === `show('${id}')`) ni.classList.add('active');
+    });
+  }
+
+  // ── PHQ-9 ──
+  const phqQuestions = [
+    "Little interest or pleasure in doing things",
+    "Feeling down, depressed, or hopeless",
+    "Trouble falling or staying asleep, or sleeping too much",
+    "Feeling tired or having little energy",
+    "Poor appetite or overeating",
+    "Feeling bad about yourself — or that you are a failure",
+    "Trouble concentrating on things",
+    "Moving or speaking slowly, or being fidgety / restless",
+    "Thoughts that you would be better off dead, or hurting yourself"
+  ];
+  const phqLabels = ["Not at all", "Several days", "More than half", "Nearly every day"];
+  const phqScores = new Array(phqQuestions.length).fill(0);
+
+  function renderPHQ() {
+    const form = document.getElementById('phq-form');
+    form.innerHTML = phqQuestions.map((q, qi) => `
+      <div class="phq-q">
+        <div class="phq-text">${qi+1}. ${q}</div>
+        <div class="phq-opts">
+          ${phqLabels.map((l, li) => `
+            <div class="phq-opt ${phqScores[qi]===li ? 'selected' : ''}" onclick="selectPHQ(${qi},${li})">
+              <span class="phq-val">${li}</span>${l}
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `).join('');
+    updateScore();
+  }
+
+  function selectPHQ(qi, val) {
+    phqScores[qi] = val;
+    renderPHQ();
+  }
+
+  function updateScore() {
+    const total = phqScores.reduce((a,b) => a+b, 0);
+    document.getElementById('score-display').textContent = total;
+    const pct = (total / 27) * 100;
+    const fill = document.getElementById('score-fill');
+    fill.style.width = pct + '%';
+    let label, action, color;
+    if (total <= 4)       { label='Minimal depression';  action='Watchful waiting; repeat at follow-up';            color='var(--accent)'; }
+    else if (total <= 9)  { label='Mild depression';     action='Support & watchful waiting; monitor';              color='var(--info)'; }
+    else if (total <= 14) { label='Moderate depression'; action='Treatment plan; consider therapy or medication';    color='var(--warn)'; }
+    else if (total <= 19) { label='Moderately severe';   action='Active treatment required; refer if needed';       color='var(--coral)'; }
+    else                  { label='Severe depression';   action='Immediate treatment; consider crisis assessment';  color='var(--danger)'; }
+    fill.style.background = color;
+    document.getElementById('score-label').textContent = label;
+    document.getElementById('score-label').style.color = color;
+    document.getElementById('score-action').textContent = action;
+    const tl = document.getElementById('trend-latest');
+    const tb = document.getElementById('trend-bar');
+    if (tl) tl.textContent = total;
+    if (tb) { tb.style.height = Math.max(4, pct)+'%'; tb.style.background = color; }
+  }
+
+  // ── Workflows ──
+  const wfData = {
+    intake: {
+      steps: [
+        { c:'g', t:'Referral received', d:'GP or self-referral logged. Consent form sent via secure portal.', tags:['Admin','Notification'] },
+        { c:'b', t:'Initial assessment', d:'Clinician conducts structured intake interview. Provisional diagnosis recorded (ICD-10).', tags:['Clinician','Form'] },
+        { c:'w', t:'PHQ-9 baseline', d:'Patient completes PHQ-9. Score auto-classified; risk flag triggered if ≥ 20.', tags:['Assessment','Auto-score'] },
+        { c:'g', t:'Treatment plan', d:'Clinician creates plan: therapy modality, frequency, medication if applicable.', tags:['Clinician','Record'] },
+        { c:'p', t:'Research eligibility check', d:'System checks inclusion criteria against active cohorts. Researcher notified of eligible patients.', tags:['Automated','Research'] }
+      ],
+      info: '<strong>Patient Intake Workflow</strong><br><br>Designed for HIPAA compliance at every step. Consent is captured digitally before any data is stored. PHQ-9 is always administered at intake to establish a baseline. The automated cohort eligibility check reduces researcher burden without exposing identifiable data.'
+    },
+    phq9: {
+      steps: [
+        { c:'b', t:'Assessment triggered', d:'Clinician or patient initiates PHQ-9. Scheduled reminders auto-trigger monthly.', tags:['Clinician','Patient','Scheduled'] },
+        { c:'g', t:'Patient completes form', d:'9-item questionnaire submitted. Responses stored encrypted; score computed server-side.', tags:['Patient Portal','Encrypted'] },
+        { c:'w', t:'Score classification', d:'Total 0–27 mapped to severity band. Item 9 (SI) flagged separately regardless of total.', tags:['Auto','Risk check'] },
+        { c:'r', t:'Risk flag (if score ≥ 20 or SI+)', d:'Immediate alert to assigned clinician. Dashboard badge updated. Audit log entry created.', tags:['Alert','Clinician','Audit'] },
+        { c:'p', t:'Trend stored', d:'Score appended to patient timeline. Available for cohort analytics (de-identified).', tags:['Research','pgvector'] }
+      ],
+      info: '<strong>PHQ-9 Assessment Workflow</strong><br><br>Automated scoring eliminates manual calculation errors. Item 9 (suicidal ideation) is evaluated independently — a score of 1+ on item 9 always triggers a risk flag regardless of the total score. Monthly reminders via SendGrid keep assessments on schedule.'
+    },
+    note: {
+      steps: [
+        { c:'b', t:'Session complete', d:'Clinician opens note editor. Patient session details pre-populated (date, session #).', tags:['Clinician'] },
+        { c:'g', t:'Note authored', d:'Structured SOAP or narrative note written. Content is AES-256 encrypted before storage.', tags:['Encrypted','Storage'] },
+        { c:'w', t:'AI sentiment analysis', d:'On save, Claude API analyses note sentiment and assigns tags (hopeful, distressed, etc.). Embedding generated via OpenAI.', tags:['Claude API','NLP'] },
+        { c:'p', t:'Risk screening', d:'AI risk model evaluates sentiment shift + PHQ-9 history. Flags if concerning pattern detected.', tags:['Risk model','Auto'] },
+        { c:'g', t:'Embedding stored', d:'Vector embedding stored in pgvector for similarity search and cohort clustering.', tags:['pgvector','Research'] }
+      ],
+      info: '<strong>Therapy Note + AI Workflow</strong><br><br>Clinicians write notes naturally; AI enhancement runs asynchronously after save to avoid disrupting the clinical workflow. Note content is encrypted at rest — even the AI service receives decrypted content only in-flight via TLS, and never stores it.'
+    },
+    cohort: {
+      steps: [
+        { c:'p', t:'Cohort created', d:'Researcher defines study: IRB number, inclusion/exclusion criteria, target N, start date.', tags:['Researcher','IRB'] },
+        { c:'b', t:'Automated eligibility scan', d:'System queries de-identified patient pool against criteria. Returns eligible patient IDs to researcher.', tags:['Automated','De-identified'] },
+        { c:'w', t:'Consent obtained', d:'Clinician presents study to eligible patient. Digital consent captured and linked to patient record.', tags:['Clinician','Consent'] },
+        { c:'g', t:'Patient enrolled', d:'cohort_members record created. Patient begins contributing data per study protocol.', tags:['DB','Audit'] },
+        { c:'p', t:'Analytics available', d:'Cohort data streams into researcher dashboard. AI cohort insights available via Claude API endpoint.', tags:['Research','Claude API'] }
+      ],
+      info: '<strong>Research Cohort Enrollment Workflow</strong><br><br>Researchers never access identified patient data directly — the eligibility scan runs server-side and returns only pseudonymous IDs. Consent is always obtained by the treating clinician, maintaining the therapeutic relationship and regulatory compliance.'
+    },
+    risk: {
+      steps: [
+        { c:'r', t:'Risk signal detected', d:'PHQ-9 item 9 ≥ 1, or AI sentiment model scores crisis risk > 0.7, or clinician manually flags.', tags:['Automated','Clinician'] },
+        { c:'r', t:'Immediate alert', d:'Real-time notification sent to assigned clinician via dashboard badge + SMS (Twilio).', tags:['Push','SMS'] },
+        { c:'w', t:'Clinician review', d:'Clinician reviews flag, contacts patient, documents response action in notes.', tags:['Clinical','Urgent'] },
+        { c:'b', t:'Escalation (if needed)', d:'If clinician unavailable, alert escalates to on-call supervisor after 30 min. Audit trail maintained.', tags:['Escalation','Audit'] },
+        { c:'g', t:'Flag resolved', d:'Clinician marks alert resolved with outcome note. Record archived for audit.', tags:['Closed','Audit'] }
+      ],
+      info: '<strong>Risk Alert Workflow</strong><br><br>Designed to ensure no high-risk patient is missed. Three independent trigger sources (PHQ-9, AI model, clinician) provide redundancy. The 30-minute escalation window for unreviewed alerts ensures continuous coverage outside standard hours. All actions are immutably logged.'
+    }
+  };
+
+  function selectWf(key, el) {
+    document.querySelectorAll('.wf-tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    const wf = wfData[key];
+    const colors = { g:'g', b:'b', w:'w', r:'r', p:'p' };
+    document.getElementById('wf-steps').innerHTML = wf.steps.map((s, i) =>
+      `<div class="wf-step">
+        <div class="step-num ${s.c}">${i+1}</div>
+        <div class="step-body">
+          <div class="step-title">${s.t}</div>
+          <div class="step-desc">${s.d}</div>
+          <div class="step-tags">${s.tags.map(t => `<span class="step-tag">${t}</span>`).join('')}</div>
+        </div>
+      </div>`
+    ).join('');
+    document.getElementById('wf-info').innerHTML = wf.info;
+  }
+
+  // ── Init ──
+  renderPHQ();
+  selectWf('intake', document.querySelector('.wf-tab'));
+</script>
+</body>
+</html>
